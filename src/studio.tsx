@@ -553,10 +553,10 @@ function LayerStudioView(props: { manifestPath: string; config: RuntimeConfig; o
 
 export default function StudioCommand() {
   const [config] = useState<RuntimeConfig>(() => loadRuntimeConfig());
-  const [activeTasks, setActiveTasks] = useState<ActiveWorkerState[]>([]);
-  const [queue, setQueue] = useState<QueueTask[]>([]);
-  const [interrupted, setInterrupted] = useState<ActiveWorkerState[]>([]);
-  const [history, setHistory] = useState<HistoryEntry[]>([]);
+  const [activeTasks, setActiveTasks] = useState<ActiveWorkerState[]>(() => listActiveTasks(config.supportPath));
+  const [queue, setQueue] = useState<QueueTask[]>(() => readQueue(config.supportPath));
+  const [interrupted, setInterrupted] = useState<ActiveWorkerState[]>(() => listInterruptedTasks(config.supportPath));
+  const [history, setHistory] = useState<HistoryEntry[]>(() => readHistory(config.supportPath));
 
   const refreshAll = useCallback(() => {
     setActiveTasks(listActiveTasks(config.supportPath));

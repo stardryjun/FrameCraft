@@ -47,12 +47,21 @@ export function enqueueTask(supportPath: string, task: QueueTask): { shots: numb
 }
 
 export function removeQueuedTask(supportPath: string, taskId: string): void {
-  transaction(supportPath, () =>
+  transaction(supportPath, () => {
+    const queue = readQueue(supportPath);
+    const removed = queue.find((t) => t.id === taskId);
     saveQueue(
       supportPath,
-      readQueue(supportPath).filter((t) => t.id !== taskId),
-    ),
-  );
+      queue.filter((t) => t.id !== taskId),
+    );
+    // A canceled subtitle task must not leave its capture saying "Composing subtitles".
+    if (removed?.type === "compose")
+      markComposeFailed(
+        supportPath,
+        removed.parentId,
+        "Subtitle work was canceled. The clean frame is kept; capture again to rebuild subtitles.",
+      );
+  });
 }
 
 /** Tasks whose command is still running, oldest first. */
